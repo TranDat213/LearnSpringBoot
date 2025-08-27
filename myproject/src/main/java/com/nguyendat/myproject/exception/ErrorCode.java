@@ -6,7 +6,8 @@ public enum ErrorCode {
     USERNAME_INVALID(1999,"Username must be at least 3 characters"),
     PASSWORD_INVALID(3033,"Password must be at least 8 character, include world and number"),
     DOB_INVALID(1111,"Date of birth must be less than current date"),
-    INVALID_KEY(3333,"Invalid mesage key")
+    INVALID_KEY(3333,"Invalid mesage key"),
+    USER_NOT_EXISTED(2708,"User not existed")
     ;
 
     ErrorCode(int code, String message) {

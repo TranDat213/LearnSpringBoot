@@ -2,13 +2,17 @@ package com.nguyendat.myproject.service;
 
 import com.nguyendat.myproject.dto.request.UserCreateRequest;
 import com.nguyendat.myproject.dto.request.UserUpdateRequest;
+import com.nguyendat.myproject.dto.response.UserResponse;
 import com.nguyendat.myproject.entity.User;
 import com.nguyendat.myproject.exception.AppException;
 import com.nguyendat.myproject.exception.ErrorCode;
+import com.nguyendat.myproject.mapper.UserMapper;
 import com.nguyendat.myproject.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,18 +22,16 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
 public class UserService {
     UserRepository userRepository;
-
+    UserMapper userMapper;
     public User createUser(UserCreateRequest request){
-        User user=new User();
+
 
         if(userRepository.existsByUserName(request.getUserName())){
            throw new AppException(ErrorCode.USER_EXISTED);
         }
-        user.setUserName(request.getUserName());
-        user.setPassWord(request.getPassWord());
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setDob(request.getDob());
+        User user=userMapper.toUser(request);
+        PasswordEncoder passwordEncoder=new BCryptPasswordEncoder(10);
+        user.setPassWord(passwordEncoder.encode(request.getPassWord()));
 
         return  userRepository.save(user);
     }
@@ -38,20 +40,17 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public User getUser(String userId){
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("user not found"));
+    public UserResponse getUser(String userId){
+        return userMapper.toUUserResponse(userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("user not found")));
     }
 
-    public User updateUser(String userId, UserUpdateRequest request){
-         User user = getUser(userId);
+    public UserResponse updateUser(String userId, UserUpdateRequest request){
+         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("user not found"));
 
-        user.setPassWord(request.getPassWord());
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setDob(request.getDob());
+        userMapper.userUpdate(user,request);
 
-        return  userRepository.save(user);
+        return  userMapper.toUUserResponse(userRepository.save(user));
     }
     public void deleteUser(String userId){
         userRepository.deleteById(userId);

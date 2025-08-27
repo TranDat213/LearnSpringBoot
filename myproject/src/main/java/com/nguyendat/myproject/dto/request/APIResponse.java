@@ -1,11 +1,17 @@
 package com.nguyendat.myproject.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Data;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class APIResponse<T> {
-    private int code =2003;
-    private String message;
-    private T result;
+    int code =2003;
+    String message;
+    T result;
 }
